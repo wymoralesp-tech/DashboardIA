@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Resultados de Ventas</title>
+    <!-- Incluye Tailwind CSS para un estilo rápido y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Incluye Chart.js para la visualización de gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container-card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            transition: transform 0.2s;
+        }
+        .container-card:hover {
+            transform: translateY(-5px);
+        }
+        .filter-select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>');
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.5em;
+        }
+        .btn {
+            @apply px-4 py-2 rounded-lg font-bold transition-colors duration-200;
+        }
+        .btn-primary {
+            @apply bg-blue-500 text-white hover:bg-blue-600;
+        }
+        .btn-secondary {
+            @apply bg-gray-200 text-gray-800 hover:bg-gray-300;
+        }
+        .chart-container {
+            position: relative;
+            height: 40vh;
+        }
+    </style>
+</head>
+<body class="p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-4xl font-extrabold text-gray-900 text-center mb-8">Las Galias informe de ventas anual</h1>
+
+        <!-- Sección de Filtros -->
+        <div class="container-card mb-8">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Filtros</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <div class="flex-1">
+                        <label for="filter-year" class="block text-sm font-medium text-gray-700">Año</label>
+                        <select id="filter-year" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50 filter-select">
+                            <option value="todos">Todos</option>
+                            <option value="2019">2019</option>
+                            <option value="2020">2020</option>
+                            <option value="2021">2021</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10-10-4.477-10-10 4.477-10 10-10z"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1 -4 10a15.3 15.3 0 0 1 -4-10a15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+                    <div class="flex-1">
+                        <label for="filter-country" class="block text-sm font-medium text-gray-700">País</label>
+                        <select id="filter-country" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50 filter-select">
+                            <option value="todos">Todos</option>
+                            <!-- Opciones de países se llenarán con JS -->
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V6l-3-4H6z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    <div class="flex-1">
+                        <label for="filter-product" class="block text-sm font-medium text-gray-700">Producto</label>
+                        <select id="filter-product" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50 filter-select">
+                            <option value="todos">Todos</option>
+                            <!-- Opciones de productos se llenarán con JS -->
+                        </select>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    <div class="flex-1">
+                        <label for="filter-payment" class="block text-sm font-medium text-gray-700">Método de Pago</label>
+                        <select id="filter-payment" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50 filter-select">
+                            <option value="todos">Todos</option>
+                            <!-- Opciones de métodos de pago se llenarán con JS -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de Métricas Clave (KPIs) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="container-card text-center flex flex-col items-center">
+                <div class="flex items-center justify-center bg-green-100 rounded-full w-12 h-12 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10-10-4.477-10-10 4.477-10 10-10z"/><path d="M12 8l4 4-4 4M8 12h8"/></svg>
+                </div>
+                <p class="text-sm font-medium text-gray-500">Valor Total de Ventas</p>
+                <p id="kpi-total-sales" class="text-4xl font-bold text-gray-900 mt-2">$0</p>
+            </div>
+            <div class="container-card text-center flex flex-col items-center">
+                <div class="flex items-center justify-center bg-blue-100 rounded-full w-12 h-12 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M10 2v4"/><path d="M14 2v4"/><path d="M3 10h18"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+                </div>
+                <p class="text-sm font-medium text-gray-500">Número de Transacciones</p>
+                <p id="kpi-transactions" class="text-4xl font-bold text-gray-900 mt-2">0</p>
+            </div>
+            <div class="container-card text-center flex flex-col items-center">
+                <div class="flex items-center justify-center bg-yellow-100 rounded-full w-12 h-12 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-yellow-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5h-4M17 19h-4M7 5h4M7 19h4"/></svg>
+                </div>
+                <p class="text-sm font-medium text-gray-500">Valor Promedio por Venta</p>
+                <p id="kpi-avg-value" class="text-4xl font-bold text-gray-900 mt-2">$0</p>
+            </div>
+        </div>
+
+        <!-- Sección de Gráficos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="container-card md:col-span-2">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Ventas Totales por Año</h3>
+                <div class="chart-container">
+                    <canvas id="sales-by-year-chart"></canvas>
+                </div>
+            </div>
+            <div class="container-card">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Ventas por Mes</h3>
+                <div class="chart-container">
+                    <canvas id="sales-by-month-chart"></canvas>
+                </div>
+            </div>
+            <div class="container-card">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Ventas por País</h3>
+                <div class="chart-container">
+                    <canvas id="sales-by-country-chart"></canvas>
+                </div>
+            </div>
+            <div class="container-card">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Ventas por Producto</h3>
+                <div class="chart-container">
+                    <canvas id="sales-by-product-chart"></canvas>
+                </div>
+            </div>
+            <div class="container-card">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Ventas por Vendedor</h3>
+                <div class="chart-container">
+                    <canvas id="sales-by-seller-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de ejemplo hardcodeados, basados en el fragmento proporcionado.
+        const allData = [
+            { "Fecha": "2019-01-14", "Año": 2019, "Mes": "ene", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-01-21", "Año": 2019, "Mes": "ene", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-01-05", "Año": 2019, "Mes": "ene", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-02-08", "Año": 2019, "Mes": "feb", "Vendedor": "Valentina Torres", "País": "Argentina", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-03-12", "Año": 2019, "Mes": "mar", "Vendedor": "Sofia Garcia", "País": "México", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-03-22", "Año": 2019, "Mes": "mar", "Vendedor": "Martin Gaviria", "País": "Colombia", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-04-19", "Año": 2019, "Mes": "abr", "Vendedor": "Benjamin Rojas", "País": "Chile", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-05-25", "Año": 2019, "Mes": "may", "Vendedor": "Isabel Diaz", "País": "España", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-06-04", "Año": 2019, "Mes": "jun", "Vendedor": "Gabriela Sanchez", "País": "Colombia", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-07-15", "Año": 2019, "Mes": "jul", "Vendedor": "Alejandro Hernandez", "País": "México", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-08-01", "Año": 2019, "Mes": "ago", "Vendedor": "Martina Soto", "País": "Chile", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-09-18", "Año": 2019, "Mes": "sep", "Vendedor": "Santiago Acosta", "País": "Argentina", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-10-29", "Año": 2019, "Mes": "oct", "Vendedor": "Valeria Perez", "País": "Colombia", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-11-07", "Año": 2019, "Mes": "nov", "Vendedor": "Javier Gomez", "País": "España", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-12-11", "Año": 2019, "Mes": "dic", "Vendedor": "Mateo Rodriguez", "País": "Argentina", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-01-16", "Año": 2020, "Mes": "ene", "Vendedor": "Ximena Flores", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-02-23", "Año": 2020, "Mes": "feb", "Vendedor": "Vicente Morales", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-03-02", "Año": 2020, "Mes": "mar", "Vendedor": "Camila Ramirez", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-04-13", "Año": 2020, "Mes": "abr", "Vendedor": "Sebastian Diaz", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-05-24", "Año": 2020, "Mes": "may", "Vendedor": "Lucia Fernandez", "País": "España", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-06-06", "Año": 2020, "Mes": "jun", "Vendedor": "Antonia Castillo", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-07-20", "Año": 2020, "Mes": "jul", "Vendedor": "Miguel Angel Lopez", "País": "México", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-08-10", "Año": 2020, "Mes": "ago", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-08-05", "Año": 2020, "Mes": "ago", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-09-26", "Año": 2020, "Mes": "sep", "Vendedor": "Valentina Torres", "País": "Argentina", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-09-14", "Año": 2020, "Mes": "sep", "Vendedor": "Valentina Torres", "País": "Argentina", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-10-17", "Año": 2020, "Mes": "oct", "Vendedor": "Sofia Garcia", "País": "México", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-11-28", "Año": 2020, "Mes": "nov", "Vendedor": "Martin Gaviria", "País": "Colombia", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-12-09", "Año": 2020, "Mes": "dic", "Vendedor": "Benjamin Rojas", "País": "Chile", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-01-21", "Año": 2021, "Mes": "ene", "Vendedor": "Isabel Diaz", "País": "España", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-02-13", "Año": 2021, "Mes": "feb", "Vendedor": "Gabriela Sanchez", "País": "Colombia", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-03-25", "Año": 2021, "Mes": "mar", "Vendedor": "Alejandro Hernandez", "País": "México", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-04-03", "Año": 2021, "Mes": "abr", "Vendedor": "Martina Soto", "País": "Chile", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-05-19", "Año": 2021, "Mes": "may", "Vendedor": "Santiago Acosta", "País": "Argentina", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-06-30", "Año": 2021, "Mes": "jun", "Vendedor": "Valeria Perez", "País": "Colombia", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-07-07", "Año": 2021, "Mes": "jul", "Vendedor": "Javier Gomez", "País": "España", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-08-12", "Año": 2021, "Mes": "ago", "Vendedor": "Mateo Rodriguez", "País": "Argentina", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-09-27", "Año": 2021, "Mes": "sep", "Vendedor": "Ximena Flores", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-10-08", "Año": 2021, "Mes": "oct", "Vendedor": "Vicente Morales", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-11-14", "Año": 2021, "Mes": "nov", "Vendedor": "Camila Ramirez", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-12-23", "Año": 2021, "Mes": "dic", "Vendedor": "Sebastian Diaz", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-01-18", "Año": 2019, "Mes": "ene", "Vendedor": "Lucia Fernandez", "País": "España", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-02-22", "Año": 2019, "Mes": "feb", "Vendedor": "Antonia Castillo", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-03-03", "Año": 2019, "Mes": "mar", "Vendedor": "Miguel Angel Lopez", "País": "México", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-04-10", "Año": 2019, "Mes": "abr", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-05-26", "Año": 2019, "Mes": "may", "Vendedor": "Valentina Torres", "País": "Argentina", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-06-12", "Año": 2019, "Mes": "jun", "Vendedor": "Sofia Garcia", "País": "México", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-06-06", "Año": 2019, "Mes": "jun", "Vendedor": "Sofia Garcia", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-07-17", "Año": 2019, "Mes": "jul", "Vendedor": "Martin Gaviria", "País": "Colombia", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-07-02", "Año": 2019, "Mes": "jul", "Vendedor": "Martin Gaviria", "País": "Colombia", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-08-28", "Año": 2019, "Mes": "ago", "Vendedor": "Benjamin Rojas", "País": "Chile", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-08-11", "Año": 2019, "Mes": "ago", "Vendedor": "Benjamin Rojas", "País": "Chile", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-09-30", "Año": 2019, "Mes": "sep", "Vendedor": "Isabel Diaz", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-10-09", "Año": 2019, "Mes": "oct", "Vendedor": "Gabriela Sanchez", "País": "Colombia", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-11-13", "Año": 2019, "Mes": "nov", "Vendedor": "Alejandro Hernandez", "País": "México", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-12-24", "Año": 2019, "Mes": "dic", "Vendedor": "Martina Soto", "País": "Chile", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-01-04", "Año": 2020, "Mes": "ene", "Vendedor": "Santiago Acosta", "País": "Argentina", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-02-15", "Año": 2020, "Mes": "feb", "Vendedor": "Valeria Perez", "País": "Colombia", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-03-20", "Año": 2020, "Mes": "mar", "Vendedor": "Javier Gomez", "País": "España", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-04-27", "Año": 2020, "Mes": "abr", "Vendedor": "Mateo Rodriguez", "País": "Argentina", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-05-01", "Año": 2020, "Mes": "may", "Vendedor": "Ximena Flores", "País": "México", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-06-11", "Año": 2020, "Mes": "jun", "Vendedor": "Vicente Morales", "País": "Chile", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-07-22", "Año": 2020, "Mes": "jul", "Vendedor": "Camila Ramirez", "País": "Argentina", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-08-03", "Año": 2020, "Mes": "ago", "Vendedor": "Sebastian Diaz", "País": "Colombia", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-09-19", "Año": 2020, "Mes": "sep", "Vendedor": "Lucia Fernandez", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-10-21", "Año": 2020, "Mes": "oct", "Vendedor": "Antonia Castillo", "País": "Chile", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-11-05", "Año": 2020, "Mes": "nov", "Vendedor": "Miguel Angel Lopez", "País": "México", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-11-28", "Año": 2020, "Mes": "nov", "Vendedor": "Miguel Angel Lopez", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-12-18", "Año": 2020, "Mes": "dic", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-01-07", "Año": 2021, "Mes": "ene", "Vendedor": "Valentina Torres", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-02-16", "Año": 2021, "Mes": "feb", "Vendedor": "Sofia Garcia", "País": "México", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-03-29", "Año": 2021, "Mes": "mar", "Vendedor": "Martin Gaviria", "País": "Colombia", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-04-06", "Año": 2021, "Mes": "abr", "Vendedor": "Benjamin Rojas", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-05-14", "Año": 2021, "Mes": "may", "Vendedor": "Isabel Diaz", "País": "España", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-06-23", "Año": 2021, "Mes": "jun", "Vendedor": "Gabriela Sanchez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-07-01", "Año": 2021, "Mes": "jul", "Vendedor": "Alejandro Hernandez", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-08-10", "Año": 2021, "Mes": "ago", "Vendedor": "Martina Soto", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-09-25", "Año": 2021, "Mes": "sep", "Vendedor": "Santiago Acosta", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-10-12", "Año": 2021, "Mes": "oct", "Vendedor": "Valeria Perez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-11-20", "Año": 2021, "Mes": "nov", "Vendedor": "Javier Gomez", "País": "España", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-12-31", "Año": 2021, "Mes": "dic", "Vendedor": "Mateo Rodriguez", "País": "Argentina", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-01-28", "Año": 2019, "Mes": "ene", "Vendedor": "Ximena Flores", "País": "México", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-02-09", "Año": 2019, "Mes": "feb", "Vendedor": "Vicente Morales", "País": "Chile", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-03-13", "Año": 2019, "Mes": "mar", "Vendedor": "Camila Ramirez", "País": "Argentina", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-04-26", "Año": 2019, "Mes": "abr", "Vendedor": "Sebastian Diaz", "País": "Colombia", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-05-08", "Año": 2019, "Mes": "may", "Vendedor": "Lucia Fernandez", "País": "España", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-06-17", "Año": 2019, "Mes": "jun", "Vendedor": "Antonia Castillo", "País": "Chile", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-07-24", "Año": 2019, "Mes": "jul", "Vendedor": "Miguel Angel Lopez", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-08-05", "Año": 2019, "Mes": "ago", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-09-18", "Año": 2019, "Mes": "sep", "Vendedor": "Valentina Torres", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-10-02", "Año": 2019, "Mes": "oct", "Vendedor": "Sofia Garcia", "País": "México", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-11-11", "Año": 2019, "Mes": "nov", "Vendedor": "Martin Gaviria", "País": "Colombia", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-12-20", "Año": 2019, "Mes": "dic", "Vendedor": "Benjamin Rojas", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-01-30", "Año": 2020, "Mes": "ene", "Vendedor": "Isabel Diaz", "País": "España", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-02-07", "Año": 2020, "Mes": "feb", "Vendedor": "Gabriela Sanchez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-02-19", "Año": 2020, "Mes": "feb", "Vendedor": "Gabriela Sanchez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-03-22", "Año": 2020, "Mes": "mar", "Vendedor": "Alejandro Hernandez", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-04-09", "Año": 2020, "Mes": "abr", "Vendedor": "Martina Soto", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-05-16", "Año": 2020, "Mes": "may", "Vendedor": "Santiago Acosta", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-06-27", "Año": 2020, "Mes": "jun", "Vendedor": "Valeria Perez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-07-06", "Año": 2020, "Mes": "jul", "Vendedor": "Javier Gomez", "País": "España", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-08-03", "Año": 2020, "Mes": "ago", "Vendedor": "Sebastian Diaz", "País": "Colombia", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-09-19", "Año": 2020, "Mes": "sep", "Vendedor": "Lucia Fernandez", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-10-21", "Año": 2020, "Mes": "oct", "Vendedor": "Antonia Castillo", "País": "Chile", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-11-05", "Año": 2020, "Mes": "nov", "Vendedor": "Miguel Angel Lopez", "País": "México", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-11-28", "Año": 2020, "Mes": "nov", "Vendedor": "Miguel Angel Lopez", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-12-18", "Año": 2020, "Mes": "dic", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-01-07", "Año": 2021, "Mes": "ene", "Vendedor": "Valentina Torres", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-02-16", "Año": 2021, "Mes": "feb", "Vendedor": "Sofia Garcia", "País": "México", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-03-29", "Año": 2021, "Mes": "mar", "Vendedor": "Martin Gaviria", "País": "Colombia", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-04-06", "Año": 2021, "Mes": "abr", "Vendedor": "Benjamin Rojas", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-05-14", "Año": 2021, "Mes": "may", "Vendedor": "Isabel Diaz", "País": "España", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-06-23", "Año": 2021, "Mes": "jun", "Vendedor": "Gabriela Sanchez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-07-01", "Año": 2021, "Mes": "jul", "Vendedor": "Alejandro Hernandez", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-08-10", "Año": 2021, "Mes": "ago", "Vendedor": "Martina Soto", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-09-25", "Año": 2021, "Mes": "sep", "Vendedor": "Santiago Acosta", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-10-12", "Año": 2021, "Mes": "oct", "Vendedor": "Valeria Perez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-11-20", "Año": 2021, "Mes": "nov", "Vendedor": "Javier Gomez", "País": "España", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-12-31", "Año": 2021, "Mes": "dic", "Vendedor": "Mateo Rodriguez", "País": "Argentina", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-01-28", "Año": 2019, "Mes": "ene", "Vendedor": "Ximena Flores", "País": "México", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-02-09", "Año": 2019, "Mes": "feb", "Vendedor": "Vicente Morales", "País": "Chile", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-03-13", "Año": 2019, "Mes": "mar", "Vendedor": "Camila Ramirez", "País": "Argentina", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-04-26", "Año": 2019, "Mes": "abr", "Vendedor": "Sebastian Diaz", "País": "Colombia", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-05-08", "Año": 2019, "Mes": "may", "Vendedor": "Lucia Fernandez", "País": "España", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-06-17", "Año": 2019, "Mes": "jun", "Vendedor": "Antonia Castillo", "País": "Chile", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-07-24", "Año": 2019, "Mes": "jul", "Vendedor": "Miguel Angel Lopez", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-08-05", "Año": 2019, "Mes": "ago", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-09-18", "Año": 2019, "Mes": "sep", "Vendedor": "Valentina Torres", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2019-10-02", "Año": 2019, "Mes": "oct", "Vendedor": "Sofia Garcia", "País": "México", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2019-11-11", "Año": 2019, "Mes": "nov", "Vendedor": "Martin Gaviria", "País": "Colombia", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2019-12-20", "Año": 2019, "Mes": "dic", "Vendedor": "Benjamin Rojas", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-01-30", "Año": 2020, "Mes": "ene", "Vendedor": "Isabel Diaz", "País": "España", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-02-07", "Año": 2020, "Mes": "feb", "Vendedor": "Gabriela Sanchez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-02-19", "Año": 2020, "Mes": "feb", "Vendedor": "Gabriela Sanchez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-03-22", "Año": 2020, "Mes": "mar", "Vendedor": "Alejandro Hernandez", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-04-09", "Año": 2020, "Mes": "abr", "Vendedor": "Martina Soto", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-05-16", "Año": 2020, "Mes": "may", "Vendedor": "Santiago Acosta", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-06-27", "Año": 2020, "Mes": "jun", "Vendedor": "Valeria Perez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-07-06", "Año": 2020, "Mes": "jul", "Vendedor": "Javier Gomez", "País": "España", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-08-03", "Año": 2020, "Mes": "ago", "Vendedor": "Sebastian Diaz", "País": "Colombia", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-09-19", "Año": 2020, "Mes": "sep", "Vendedor": "Lucia Fernandez", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-10-21", "Año": 2020, "Mes": "oct", "Vendedor": "Antonia Castillo", "País": "Chile", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2020-11-05", "Año": 2020, "Mes": "nov", "Vendedor": "Miguel Angel Lopez", "País": "México", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2020-11-28", "Año": 2020, "Mes": "nov", "Vendedor": "Miguel Angel Lopez", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2020-12-18", "Año": 2020, "Mes": "dic", "Vendedor": "Carlos Ruiz", "País": "España", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-01-07", "Año": 2021, "Mes": "ene", "Vendedor": "Valentina Torres", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-02-16", "Año": 2021, "Mes": "feb", "Vendedor": "Sofia Garcia", "País": "México", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-03-29", "Año": 2021, "Mes": "mar", "Vendedor": "Martin Gaviria", "País": "Colombia", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-04-06", "Año": 2021, "Mes": "abr", "Vendedor": "Benjamin Rojas", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-05-14", "Año": 2021, "Mes": "may", "Vendedor": "Isabel Diaz", "País": "España", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-06-23", "Año": 2021, "Mes": "jun", "Vendedor": "Gabriela Sanchez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-07-01", "Año": 2021, "Mes": "jul", "Vendedor": "Alejandro Hernandez", "País": "México", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-08-10", "Año": 2021, "Mes": "ago", "Vendedor": "Martina Soto", "País": "Chile", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-09-25", "Año": 2021, "Mes": "sep", "Vendedor": "Santiago Acosta", "País": "Argentina", "Producto": "Producto C", "Valor": 200, "MétodoDePago": "Transferencia bancaria" },
+            { "Fecha": "2021-10-12", "Año": 2021, "Mes": "oct", "Vendedor": "Valeria Perez", "País": "Colombia", "Producto": "Producto D", "Valor": 600, "MétodoDePago": "Tarjeta de crédito" },
+            { "Fecha": "2021-11-20", "Año": 2021, "Mes": "nov", "Vendedor": "Javier Gomez", "País": "España", "Producto": "Producto A", "Valor": 500, "MétodoDePago": "Tarjeta de débito" },
+            { "Fecha": "2021-12-31", "Año": 2021, "Mes": "dic", "Vendedor": "Mateo Rodriguez", "País": "Argentina", "Producto": "Producto B", "Valor": 350, "MétodoDePago": "Transferencia bancaria" }
+        ];
+
+        // Mapeo de meses en español a un orden numérico
+        const mesOrder = {
+            "ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6,
+            "jul": 7, "ago": 8, "sep": 9, "oct": 10, "nov": 11, "dic": 12
+        };
+
+        let myCharts = {};
+
+        // Función para poblar los filtros dinámicamente
+        function populateFilters() {
+            const countries = [...new Set(allData.map(item => item.País))].sort();
+            const products = [...new Set(allData.map(item => item.Producto))].sort();
+            const payments = [...new Set(allData.map(item => item.MétodoDePago))].sort();
+
+            const filterCountry = document.getElementById('filter-country');
+            const filterProduct = document.getElementById('filter-product');
+            const filterPayment = document.getElementById('filter-payment');
+
+            countries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country;
+                option.textContent = country;
+                filterCountry.appendChild(option);
+            });
+
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product;
+                option.textContent = product;
+                filterProduct.appendChild(option);
+            });
+
+            payments.forEach(payment => {
+                const option = document.createElement('option');
+                option.value = payment;
+                option.textContent = payment;
+                filterPayment.appendChild(option);
+            });
+        }
+
+        // Función principal para renderizar el dashboard
+        function renderDashboard() {
+            // 1. Obtener valores de los filtros
+            const selectedYear = document.getElementById('filter-year').value;
+            const selectedCountry = document.getElementById('filter-country').value;
+            const selectedProduct = document.getElementById('filter-product').value;
+            const selectedPayment = document.getElementById('filter-payment').value;
+
+            // 2. Filtrar los datos
+            const filteredData = allData.filter(item => {
+                const yearMatch = selectedYear === 'todos' || item.Año.toString() === selectedYear;
+                const countryMatch = selectedCountry === 'todos' || item.País === selectedCountry;
+                const productMatch = selectedProduct === 'todos' || item.Producto === selectedProduct;
+                const paymentMatch = selectedPayment === 'todos' || item.MétodoDePago === selectedPayment;
+                return yearMatch && countryMatch && productMatch && paymentMatch;
+            });
+
+            // 3. Calcular KPIs
+            const totalSales = filteredData.reduce((sum, item) => sum + item.Valor, 0);
+            const totalTransactions = filteredData.length;
+            const avgValue = totalTransactions > 0 ? totalSales / totalTransactions : 0;
+
+            // 4. Actualizar los elementos del DOM (KPIs)
+            document.getElementById('kpi-total-sales').textContent = `$${totalSales.toLocaleString('es-ES')}`;
+            document.getElementById('kpi-transactions').textContent = totalTransactions.toLocaleString('es-ES');
+            document.getElementById('kpi-avg-value').textContent = `$${avgValue.toFixed(2).toLocaleString('es-ES')}`;
+
+            // 5. Preparar datos para gráficos
+            // Ventas por Año
+            const salesByYear = filteredData.reduce((acc, curr) => {
+                acc[curr.Año] = (acc[curr.Año] || 0) + curr.Valor;
+                return acc;
+            }, {});
+            const sortedYears = Object.keys(salesByYear).sort();
+            const salesByYearData = sortedYears.map(year => salesByYear[year]);
+
+            // Ventas por Mes
+            const salesByMonth = filteredData.reduce((acc, curr) => {
+                acc[curr.Mes] = (acc[curr.Mes] || 0) + curr.Valor;
+                return acc;
+            }, {});
+            const sortedMonths = Object.keys(salesByMonth).sort((a, b) => mesOrder[a] - mesOrder[b]);
+            const salesByMonthData = sortedMonths.map(month => salesByMonth[month]);
+
+            // Ventas por País
+            const salesByCountry = filteredData.reduce((acc, curr) => {
+                acc[curr.País] = (acc[curr.País] || 0) + curr.Valor;
+                return acc;
+            }, {});
+            const countries = Object.keys(salesByCountry);
+            const salesByCountryData = countries.map(country => salesByCountry[country]);
+
+            // Ventas por Producto
+            const salesByProduct = filteredData.reduce((acc, curr) => {
+                acc[curr.Producto] = (acc[curr.Producto] || 0) + curr.Valor;
+                return acc;
+            }, {});
+            const products = Object.keys(salesByProduct);
+            const salesByProductData = products.map(product => salesByProduct[product]);
+
+            // Ventas por Vendedor
+            const salesBySeller = filteredData.reduce((acc, curr) => {
+                acc[curr.Vendedor] = (acc[curr.Vendedor] || 0) + curr.Valor;
+                return acc;
+            }, {});
+            const sellers = Object.keys(salesBySeller);
+            const salesBySellerData = sellers.map(seller => salesBySeller[seller]);
+
+            // 6. Destruir gráficos existentes para evitar superposiciones
+            if (myCharts['sales-by-year-chart']) myCharts['sales-by-year-chart'].destroy();
+            if (myCharts['sales-by-month-chart']) myCharts['sales-by-month-chart'].destroy();
+            if (myCharts['sales-by-country-chart']) myCharts['sales-by-country-chart'].destroy();
+            if (myCharts['sales-by-product-chart']) myCharts['sales-by-product-chart'].destroy();
+            if (myCharts['sales-by-seller-chart']) myCharts['sales-by-seller-chart'].destroy();
+
+            // 7. Renderizar nuevos gráficos con los datos filtrados
+            myCharts['sales-by-year-chart'] = new Chart(
+                document.getElementById('sales-by-year-chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: sortedYears,
+                        datasets: [{
+                            label: 'Ventas Totales',
+                            data: salesByYearData,
+                            backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                            borderColor: 'rgb(75, 192, 192)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                }
+            );
+
+            myCharts['sales-by-month-chart'] = new Chart(
+                document.getElementById('sales-by-month-chart'), {
+                    type: 'line',
+                    data: {
+                        labels: sortedMonths,
+                        datasets: [{
+                            label: 'Ventas por Mes',
+                            data: salesByMonthData,
+                            backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                            borderColor: 'rgb(59, 130, 246)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                }
+            );
+
+            myCharts['sales-by-country-chart'] = new Chart(
+                document.getElementById('sales-by-country-chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: countries,
+                        datasets: [{
+                            label: 'Ventas por País',
+                            data: salesByCountryData,
+                            backgroundColor: 'rgb(16, 185, 129)',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                }
+            );
+
+            myCharts['sales-by-product-chart'] = new Chart(
+                document.getElementById('sales-by-product-chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: products,
+                        datasets: [{
+                            label: 'Ventas por Producto',
+                            data: salesByProductData,
+                            backgroundColor: 'rgb(251, 191, 36)',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                }
+            );
+
+            myCharts['sales-by-seller-chart'] = new Chart(
+                document.getElementById('sales-by-seller-chart'), {
+                    type: 'bar',
+                    data: {
+                        labels: sellers,
+                        datasets: [{
+                            label: 'Ventas por Vendedor',
+                            data: salesBySellerData,
+                            backgroundColor: 'rgb(244, 63, 94)',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                }
+            );
+        }
+
+        // Llama a las funciones iniciales al cargar la página
+        window.onload = function() {
+            populateFilters();
+            renderDashboard();
+
+            // Añadir escuchadores de eventos a los filtros
+            document.getElementById('filter-year').addEventListener('change', renderDashboard);
+            document.getElementById('filter-country').addEventListener('change', renderDashboard);
+            document.getElementById('filter-product').addEventListener('change', renderDashboard);
+            document.getElementById('filter-payment').addEventListener('change', renderDashboard);
+        };
+    </script>
+</body>
+</html>
